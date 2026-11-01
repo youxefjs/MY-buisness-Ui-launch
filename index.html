@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UILaunch | Websites built to sell</title>
+  <meta name="description" content="UILaunch is a website design and development studio based in Algeria, working worldwide. Strategy, UI/UX and development for brands that want more leads, sales and growth." />
+  <meta name="theme-color" content="#0E0F0C" />
+  <meta property="og:title" content="UILaunch | Websites built to sell" />
+  <meta property="og:description" content="Strategy, UI/UX and development for brands that want more leads, sales and growth." />
+  <meta property="og:image" content="assets/img/hero-desk.jpg" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/bricolage-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/img/hero-desk.jpg" as="image" />
+  <link rel="preload" href="assets/img/noagency-full.jpg" as="image" />
+  <link rel="stylesheet" href="vendor/lenis.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ SVG SPRITE ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ul-logo" viewBox="0 0 100 100">
+        <path d="M0 10H30V94C13 90 0 80 0 66Z" />
+        <path d="M43 0H74V69H100C92 86 70 98 43 100Z" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M7 17L17 7M8.5 7H17v8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ CURSOR ============ -->
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" data-theme="dark">
+    <nav class="nav__left" aria-label="Primary">
+      <a class="pill" href="#work" data-roll>Work</a>
+      <a class="pill" href="#about" data-roll>About</a>
+      <a class="pill" href="#services" data-roll>Services</a>
+    </nav>
+    <a class="nav__logo" href="#top" aria-label="UILaunch, back to top">
+      <svg class="nav__mark"><use href="#ul-logo" /></svg>
+      <span class="nav__word">UILAUNCH</span>
+    </a>
+    <div class="nav__right">
+      <div class="nav__meta">
+        <span>Based in Algeria</span>
+        <span>Local time <b class="js-clock">--:--</b></span>
+      </div>
+      <button class="btn-talk" type="button" aria-label="Let's talk" data-open-contact data-magnetic>
+        <span class="btn-talk__text" data-roll>Let's Talk</span>
+        <span class="btn-talk__icon"><svg><use href="#i-arrow" /></svg></span>
+      </button>
+      <button class="burger" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <!-- mobile menu -->
+  <div class="mmenu" id="mobile-menu" role="dialog" aria-label="Navigation" aria-modal="true" aria-hidden="true" inert>
+    <ul class="mmenu__list">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#" data-open-contact>Let's Talk</a></li>
+    </ul>
+    <p class="mmenu__foot">Based in Algeria. Working worldwide.</p>
+  </div>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top" data-nav="dark" aria-label="Intro">
+      <div class="hero__pin">
+        <div class="hero__zoom js-zoom">
+        <div class="hero__scene js-scene">
+          <div class="hero__lamp"></div>
+          <img class="hero__photo" src="assets/img/hero-desk.jpg" alt="Laptop on a wooden desk at night, lit by a warm desk lamp" width="2400" height="1600" />
+          <div class="hero__glow js-glow"></div>
+          <div class="hero__screen js-screen" aria-label="Recent UILaunch projects playing on a laptop screen">
+            <img class="slide slide--website is-active" src="assets/img/noagency-full.jpg" alt="NOagency website, showing its complete homepage design" data-glow="#F2F2F2" fetchpriority="high" />
+            <img class="slide slide--website" src="assets/img/sharpness-full.jpg" alt="Sharpness marketing agency website" data-glow="#629C85" />
+            <img class="slide" src="assets/img/tromadvm-s1.jpg" alt="TROMADVM streetwear website" data-glow="#C9A27A" />
+            <div class="screen__glare"></div>
+          </div>
+        </div>
+        </div>
+        <div class="hero__shade"></div>
+        <div class="hero__spot js-spot"></div>
+
+        <svg class="hero__loops" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path class="loop js-loop" d="M-90 380C80 330 230 400 240 520C250 640 130 690 70 630C10 570 80 480 180 500C300 525 290 660 170 700C90 726 10 716 -90 690" />
+          <path class="loop js-loop" d="M1540 210C1400 170 1250 230 1250 340C1250 430 1340 470 1395 420C1450 370 1400 290 1330 310C1230 340 1215 520 1290 640C1350 735 1460 760 1540 720" />
+        </svg>
+
+        <div class="hero__content">
+          <h1 class="hero__title js-hero-title">
+            <span class="hero__line">Websites <span class="hero__built">built</span></span>
+            <span class="hero__line">to <em>sell.</em></span>
+          </h1>
+          <div class="hero__tags">
+            <span class="tag tag--olive js-drag" style="--r:-9deg;--x:-33%;--y:-4%">Make them look</span>
+            <span class="tag tag--cream js-drag" style="--r:7deg;--x:27%;--y:-46%">Based in Algeria</span>
+            <span class="tag tag--sage js-drag" style="--r:-5deg;--x:-25%;--y:42%">Keep them curious</span>
+            <span class="tag tag--ink js-drag" style="--r:8deg;--x:35%;--y:30%">Make the click count</span>
+          </div>
+        </div>
+
+        <div class="hero__foot">
+          <p class="hero__intro">For the moment someone discovers your brand—and the decision they make next.</p>
+          <a class="hero__scroll" href="#about"><span class="hero__scroll-line"></span>Scroll to launch</a>
+        </div>
+
+        <div class="hero__statement js-statement" aria-hidden="true">
+          <p class="statement__eyebrow">Beyond the first impression</p>
+          <p class="statement__text js-statement-text">What if your website became your best <em>salesperson?</em></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="about" id="about" data-nav="light">
+      <div class="ribbons" aria-hidden="true">
+        <svg class="ribbons__svg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <path id="ribA" d="M-300 420C120 380 420 120 820 130C1150 140 1350 300 1760 170" />
+            <path id="ribB" d="M-300 110C160 120 470 380 860 400C1180 416 1420 260 1760 330" />
+          </defs>
+          <use href="#ribB" class="rib rib--cream" />
+          <text class="rib-text rib-text--ink" dy="14"><textPath href="#ribB" class="js-rib" data-speed="-1">MAKE THEM LOOK • KEEP THEM CURIOUS • MAKE THE CLICK COUNT • </textPath></text>
+          <use href="#ribA" class="rib rib--olive" />
+          <text class="rib-text rib-text--cream" dy="14"><textPath href="#ribA" class="js-rib" data-speed="1">A STRONG FIRST IMPRESSION • A CLEAR NEXT MOVE • </textPath></text>
+        </svg>
+      </div>
+
+      <div class="about__pin">
+        <div class="about__leaves" aria-hidden="true">
+          <div class="leaves leaves--a"></div>
+          <div class="leaves leaves--b"></div>
+          <div class="about__sun"></div>
+        </div>
+        <p class="eyebrow">The way we see it</p>
+        <div class="about__block">
+        <p class="about__text js-about-text">A good website makes your business easy to understand, hard to forget and worth choosing. We bring the story, the design and the build together, so every page feels like you—and every next step feels obvious.</p>
+        <div class="about__tags">
+          <span class="tag tag--olive js-pop" style="--r:-6deg;left:80%;top:-9%">A clear point of view</span>
+          <span class="tag tag--ink js-pop" style="--r:5deg;left:-7%;top:52%">Nothing by accident</span>
+          <span class="tag tag--sage js-pop" style="--r:-4deg;left:66%;top:98%">Your brand, in focus</span>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHOWCASE MARQUEE ============ -->
+    <section class="showcase" data-nav="light" aria-label="Snapshots of recent work">
+      <div class="showcase__track js-marquee">
+        <figure class="tile tile--portrait"><img src="assets/img/tromadvm-poster.jpg" alt="TROMADVM streetwear website shown on a screen against a concrete wall" loading="lazy" /></figure>
+        <figure class="tile tile--wide"><img src="assets/img/noagency-hero.jpg" alt="NOagency website hero with a cinema camera and a phone" loading="lazy" /></figure>
+        <figure class="tile tile--square"><img src="assets/img/sharpness-hero.jpg" alt="Sharpness marketing agency website" loading="lazy" /></figure>
+        <figure class="tile tile--wide"><img src="assets/img/tromadvm-s2.jpg" alt="TROMADVM homepage with a bold wordmark" loading="lazy" /></figure>
+        <figure class="tile tile--portrait"><img src="assets/img/street.jpg" alt="Man in a leather jacket and cap in low light" loading="lazy" /></figure>
+        <figure class="tile tile--wide"><img src="assets/img/sharpness-hero.jpg" alt="Sharpness marketing agency website hero" loading="lazy" /></figure>
+        <figure class="tile tile--square"><img src="assets/img/sunlight.jpg" alt="Leaf shadows in warm sunlight on a wall" loading="lazy" /></figure>
+        <figure class="tile tile--wide"><img src="assets/img/tromadvm-s4.jpg" alt="TROMADVM lookbook grid" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <!-- ============ WORKS ============ -->
+    <section class="works" id="work" data-nav="light">
+      <div class="sec-head">
+        <p class="eyebrow">Featured projects</p>
+        <h2 class="big-title js-split-title">Selected<br />launches</h2>
+      </div>
+
+      <div class="works__grid">
+        <article class="project js-project">
+          <a class="project__link" href="https://tromadov.vercel.app/" target="_blank" rel="noopener" data-cursor="Visit">
+            <div class="project__media">
+              <video class="project__video" src="assets/video/tromadvm-walkthrough.mp4" poster="assets/img/tromadvm-poster.jpg" muted loop playsinline preload="none"></video>
+              <span class="project__badge">Live website</span>
+            </div>
+            <div class="project__meta">
+              <span class="project__icon project__icon--tri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16L12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9h6" stroke="currentColor" stroke-width="1.6"/></svg></span>
+              <span class="project__text">
+                <span class="project__name" data-roll>TROMADVM</span>
+                <span class="project__cat">Streetwear · E-commerce</span>
+              </span>
+              <span class="project__arrow"><svg><use href="#i-arrow" /></svg></span>
+            </div>
+          </a>
+          <button class="project__preview" type="button" data-video="assets/video/tromadvm-walkthrough.mp4">
+            <svg aria-hidden="true"><use href="#i-play" /></svg><span>Watch walkthrough</span>
+          </button>
+        </article>
+
+        <article class="project js-project">
+          <a class="project__link" href="https://noagency-six.vercel.app/" target="_blank" rel="noopener" data-cursor="Visit">
+            <div class="project__media project__media--stage">
+              <img class="stage__bg" src="assets/img/leaves.jpg" alt="" loading="lazy" />
+              <div class="browser">
+                <div class="browser__bar"><i></i><i></i><i></i><span>noagency-six.vercel.app</span></div>
+                <div class="browser__view"><img class="browser__page" src="assets/img/noagency-full.jpg" alt="Full NOagency homepage" loading="lazy" /></div>
+              </div>
+            </div>
+            <div class="project__meta">
+              <span class="project__icon" aria-hidden="true">NO</span>
+              <span class="project__text">
+                <span class="project__name" data-roll>NOagency</span>
+                <span class="project__cat">Content agency · Website</span>
+              </span>
+              <span class="project__arrow"><svg><use href="#i-arrow" /></svg></span>
+            </div>
+          </a>
+        </article>
+
+        <article class="project js-project">
+          <a class="project__link" href="https://sharpness.netlify.app/" target="_blank" rel="noopener" data-cursor="Visit">
+            <div class="project__media project__media--stage project__media--dark">
+              <img class="stage__bg" src="assets/img/sunlight.jpg" alt="" loading="lazy" />
+              <div class="browser browser--dark">
+                <div class="browser__bar"><i></i><i></i><i></i><span>sharpness.netlify.app</span></div>
+                <div class="browser__view"><img class="browser__page" src="assets/img/sharpness-full.jpg" alt="Full Sharpness homepage" loading="lazy" /></div>
+              </div>
+            </div>
+            <div class="project__meta">
+              <span class="project__icon project__icon--sharpness" aria-hidden="true">S</span>
+              <span class="project__text">
+                <span class="project__name" data-roll>Sharpness</span>
+                <span class="project__cat">Marketing agency · Website</span>
+              </span>
+              <span class="project__arrow"><svg><use href="#i-arrow" /></svg></span>
+            </div>
+          </a>
+        </article>
+      </div>
+
+      <aside class="reference" aria-labelledby="reference-title">
+        <a class="reference__visual" href="https://lusion.co/" target="_blank" rel="noopener" aria-label="Visit Lusion, an independent design reference">
+          <img src="assets/img/lusion-reference.jpg" alt="Lusion studio website — independent reference, not a UILaunch project" loading="lazy" />
+          <span class="reference__badge">Independent reference</span>
+        </a>
+        <div class="reference__copy">
+          <p class="eyebrow">From the reference shelf</p>
+          <h3 id="reference-title">Lusion v3</h3>
+          <p class="reference__award">Awwwards · Site of the Day, 2023</p>
+          <p>A study in atmosphere, movement and a world you want to explore.</p>
+          <p class="reference__credit"><strong>Created by Lusion.</strong> An inspiration pick—not designed or developed by UILaunch.</p>
+          <div class="reference__links">
+            <a class="u-link" href="https://lusion.co/" target="_blank" rel="noopener">Explore the site <svg class="ext"><use href="#i-arrow" /></svg></a>
+            <a class="u-link" href="https://www.awwwards.com/sites/lusion-v3" target="_blank" rel="noopener">Award &amp; credits <svg class="ext"><use href="#i-arrow" /></svg></a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="works__more">
+        <h3 class="more-title js-more-title">Something good<br />starts here.</h3>
+        <span class="tag tag--ink js-pop2" style="--r:-7deg;left:17%;top:-2%">Your next chapter</span>
+        <span class="tag tag--olive js-pop2" style="--r:6deg;left:67%;top:30%">Let’s shape it</span>
+        <span class="tag tag--sage js-pop2" style="--r:-4deg;left:24%;top:76%">Start here</span>
+        <button class="btn btn--ink" type="button" data-open-contact data-magnetic>
+          <span data-roll>Start your project</span><span class="btn__icon"><svg><use href="#i-arrow" /></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="services" id="services" data-nav="dark">
+      <div class="sec-head sec-head--split">
+        <p class="eyebrow">Our services</p>
+        <h2 class="big-title js-split-title">The launch<br />sequence</h2>
+      </div>
+
+      <div class="services__stage js-stage">
+        <svg class="services__svg js-services-svg" aria-hidden="true">
+          <path class="services__ghost js-path-ghost" />
+          <path class="services__path js-path" />
+          <g class="comet js-comet"><circle r="22" class="comet__halo" /><circle r="9" class="comet__core" /></g>
+        </svg>
+
+        <div class="service js-service" data-at="0.10" style="--x:58%;--y:6%">
+          <h3 class="service__title"><span>Brand</span><span class="sticker" style="--r:-8deg"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><path d="M30 18l-3.5 9.5L17 31l3.5-9.5z"/><circle cx="24" cy="24" r="1.6" class="f"/></svg></span><span>Strategy</span></h3>
+          <p class="service__bubble">What should people understand in the first five seconds? We start there.</p>
+        </div>
+        <div class="service js-service" data-at="0.27" style="--x:26%;--y:22%">
+          <h3 class="service__title"><span>UI/UX</span><span class="sticker" style="--r:7deg"><svg viewBox="0 0 48 48"><rect x="9" y="11" width="30" height="22" rx="3"/><path d="M9 17h30"/><path d="M26 25l9 3.5-4 1.5-1.5 4z" class="f"/></svg></span><span>Design</span></h3>
+          <p class="service__bubble">A visual language that feels like your brand. A journey that doesn’t need explaining.</p>
+        </div>
+        <div class="service js-service" data-at="0.44" style="--x:60%;--y:38%">
+          <h3 class="service__title"><span>Web</span><span class="sticker" style="--r:-5deg"><svg viewBox="0 0 48 48"><path d="M18 16l-8 8 8 8M30 16l8 8-8 8M27 13l-6 22"/></svg></span><span>Development</span></h3>
+          <p class="service__bubble">The design, carried into the browser. Responsive layouts, quick pages and careful finishing.</p>
+        </div>
+        <div class="service js-service" data-at="0.61" style="--x:24%;--y:54%">
+          <h3 class="service__title"><span>E-commerce</span><span class="sticker" style="--r:9deg"><svg viewBox="0 0 48 48"><path d="M13 18h22l-2 19H15z"/><path d="M19 21v-4a5 5 0 0 1 10 0v4"/></svg></span><span>Stores</span></h3>
+          <p class="service__bubble">Give the product room to speak. Keep the path from discovery to checkout clear.</p>
+        </div>
+        <div class="service js-service" data-at="0.78" style="--x:57%;--y:70%">
+          <h3 class="service__title"><span>Motion</span><span class="sticker" style="--r:-7deg"><svg viewBox="0 0 48 48"><rect x="10" y="13" width="28" height="22" rx="4"/><path d="M21 19.5v9l7.5-4.5z" class="f"/><path d="M14 9l4 4M24 8v4M34 9l-4 4"/></svg></span><span>&amp; Interaction</span></h3>
+          <p class="service__bubble">A pause, a reveal, a small response. Movement that makes the experience feel alive.</p>
+        </div>
+        <div class="service js-service" data-at="0.93" style="--x:28%;--y:86%">
+          <h3 class="service__title"><span>Launch</span><span class="sticker" style="--r:6deg"><svg viewBox="0 0 48 48"><path d="M24 8c6 4 9 11 7 20h-14c-2-9 1-16 7-20z"/><circle cx="24" cy="19" r="2.6"/><path d="M17 28l-4 6h6M31 28l4 6h-6M21 32l3 7 3-7"/></svg></span><span>&amp; Growth</span></h3>
+          <p class="service__bubble">The final details: search essentials, device checks and a launch that feels ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROMISES ============ -->
+    <section class="promises" data-nav="dark">
+      <div class="sec-head sec-head--center">
+        <p class="eyebrow">The details behind the feeling</p>
+        <h2 class="big-title js-split-title">The UILaunch<br />standard</h2>
+      </div>
+      <div class="deck-panel">
+        <svg class="deck-panel__mark" aria-hidden="true"><use href="#ul-logo" /></svg>
+        <span class="tag tag--cream deck-tag deck-tag--a" style="--r:-8deg">Look closer</span>
+        <span class="tag tag--ink deck-tag deck-tag--b" style="--r:7deg">It all adds up</span>
+        <div class="deck js-deck">
+          <article class="card">
+            <h3 class="card__title">Recognisable before you read it</h3>
+            <p class="card__body">Colour, type, imagery and rhythm should feel like they belong to the same brand. We build that feeling into the whole experience—not just the first screen.</p>
+            <footer class="card__foot"><span class="card__seal"><svg><use href="#ul-logo" /></svg></span><span><b>Principle 01</b><br />Brand recognition</span></footer>
+          </article>
+          <article class="card">
+            <h3 class="card__title">One idea, carried through</h3>
+            <p class="card__body">From the first headline to the last button, there’s a clear thread. People should know what you do, why it matters and where to go next.</p>
+            <footer class="card__foot"><span class="card__seal"><svg><use href="#ul-logo" /></svg></span><span><b>Principle 02</b><br />A clear story</span></footer>
+          </article>
+          <article class="card">
+            <h3 class="card__title">The best part is how it feels</h3>
+            <p class="card__body">Fast pages. Considered movement. Buttons where you expect them. The details you barely notice are often the ones that make you stay.</p>
+            <footer class="card__foot"><span class="card__seal"><svg><use href="#ul-logo" /></svg></span><span><b>Principle 03</b><br />Considered interaction</span></footer>
+          </article>
+          <article class="card">
+            <h3 class="card__title">A conversation, not a handoff</h3>
+            <p class="card__body">You speak with the person shaping the work. Ideas get discussed, decisions have a reason and feedback makes it into the next version.</p>
+            <footer class="card__foot"><span class="card__seal"><svg><use href="#ul-logo" /></svg></span><span><b>Principle 04</b><br />A shared process</span></footer>
+          </article>
+          <article class="card">
+            <h3 class="card__title">Ready for the real world</h3>
+            <p class="card__body">A beautiful mockup is only the beginning. We check the small screens, the slow connections and the awkward edge cases before your audience finds them.</p>
+            <footer class="card__foot"><span class="card__seal"><svg><use href="#ul-logo" /></svg></span><span><b>Principle 05</b><br />The finishing matters</span></footer>
+          </article>
+        </div>
+        <div class="deck__dots js-deck-dots" aria-hidden="true"></div>
+        <p class="deck__hint">Drag or tap the card</p>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="faq" id="faq" data-nav="light">
+      <div class="faq__left">
+        <p class="eyebrow">Frequently asked questions</p>
+        <h2 class="big-title js-split-title">Questions<br />before takeoff</h2>
+        <svg class="plane" viewBox="0 0 420 300" aria-hidden="true">
+          <path class="plane__trail js-plane-trail" d="M30 250C90 250 120 200 150 160C185 112 250 92 290 120C330 148 318 205 275 210C232 215 220 160 260 130C300 100 360 92 400 60" />
+          <g class="js-plane"><path class="plane__body" d="M0-14L34 0L0 14L7 0Z" /><path class="plane__fold" d="M7 0L34 0" /></g>
+        </svg>
+      </div>
+      <div class="faq__list js-faq">
+        <div class="qa is-open">
+          <button class="qa__q" type="button" aria-expanded="true">What do you actually build?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>Brand websites, landing pages, portfolios and online stores. We bring the structure, visual design and development together, so the whole experience feels considered.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">How much does a website cost?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>We price around the scope, not a menu of page counts. Share what you’re making, what already exists and what needs to change. We’ll map out the work and the cost before we begin.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">How long until my site is live?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>It depends on the size of the project and how quickly we get feedback. Before anything starts, you'll get a clear timeline with milestones, and we stick to it.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">Do you work with clients outside Algeria?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>Absolutely. We're based in Algeria and work with clients worldwide. Time zones are just a scheduling detail.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">Can you redesign my existing website?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>Yes. Sometimes a site needs a full rebuild, sometimes a sharp redesign of the parts that matter most. We'll tell you honestly which one you need.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">Will my website actually help me sell?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>A website can make your offer clearer, your brand more credible and the next step easier. Sales also depend on your product, audience and traffic—we won’t promise a number we can’t substantiate.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">Do I own my website?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>100%. Once the project is complete and paid, the design, the code and the content are all yours.</p></div></div>
+        </div>
+        <div class="qa">
+          <button class="qa__q" type="button" aria-expanded="false">Can we launch tomorrow?</button>
+          <div class="qa__a"><div class="qa__inner"><span class="qa__avatar"><svg><use href="#ul-logo" /></svg></span><p>We love the energy. Send us a message and we'll tell you the fastest realistic launch date, no fake promises.</p></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" data-nav="dark">
+    <svg class="footer__loops" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-100 160C120 60 260 260 160 330C80 386 20 280 120 230C260 160 420 380 600 300C760 230 700 90 600 120C500 150 560 330 760 340C980 352 1040 120 1200 140C1330 156 1330 320 1220 320C1120 320 1150 170 1300 170C1420 170 1480 260 1560 230" />
+      <path d="M-120 560C80 470 260 640 380 560C480 494 400 400 330 450C250 506 360 680 560 630C760 580 820 430 980 470C1120 505 1060 640 980 610C900 580 980 460 1140 500C1300 540 1380 640 1580 560" />
+    </svg>
+    <div class="footer__top">
+      <div class="footer__cta">
+        <h2 class="footer__title">Make your next move a good one.</h2>
+        <button class="btn btn--ink" type="button" data-open-contact data-magnetic><span data-roll>Let's Talk</span><span class="btn__icon"><svg><use href="#i-arrow" /></svg></span></button>
+        <div class="footer__mail">
+          <span class="footer__label">Email us</span>
+          <a href="mailto:hello@uilaunch.com" class="u-link">hello@uilaunch.com</a>
+        </div>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <span class="footer__label">Menu</span>
+          <a href="#work" class="u-link">Work</a>
+          <a href="#about" class="u-link">About</a>
+          <a href="#services" class="u-link">Services</a>
+          <a href="#faq" class="u-link">FAQ</a>
+        </div>
+        <div>
+          <span class="footer__label">Follow</span>
+          <a href="https://www.instagram.com/uilaunch/" target="_blank" rel="noopener" class="u-link">Instagram <svg class="ext"><use href="#i-arrow" /></svg></a>
+        </div>
+        <div class="footer__where">
+          <p>Designed with intent.<br />Built to be used.</p>
+          <p>Based in Algeria.<br />Working worldwide.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 UILaunch. All rights reserved.</span>
+      <a href="#top" class="u-link js-top">Back to top ↑</a>
+    </div>
+    <div class="footer__word js-footer-word" aria-hidden="true"><span>U</span><span>I</span><span>L</span><span>A</span><span>U</span><span>N</span><span>C</span><span>H</span></div>
+  </footer>
+
+  <!-- ============ CONTACT ============ -->
+  <div class="contact" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-hidden="true" inert>
+    <div class="contact__inner" data-lenis-prevent>
+      <button class="contact__close" type="button" aria-label="Close" data-close-contact><svg><use href="#i-close" /></svg></button>
+      <div class="contact__grid">
+        <div class="contact__left">
+          <h2 class="contact__title" id="contact-title"><span class="ct-line"><span>want to</span></span><span class="ct-line"><span>launch</span></span><span class="ct-line"><span>something</span></span><span class="ct-line"><span>new?</span></span></h2>
+          <p class="contact__hello">or just say hello!</p>
+          <div class="contact__links">
+            <a href="https://ig.me/m/uilaunch" target="_blank" rel="noopener"><span class="footer__label">Fastest reply</span><span class="u-link">DM us on Instagram <svg class="ext"><use href="#i-arrow" /></svg></span></a>
+            <a href="mailto:hello@uilaunch.com"><span class="footer__label">Email</span><span class="u-link">hello@uilaunch.com</span></a>
+          </div>
+        </div>
+        <form class="contact__form js-form" novalidate>
+          <fieldset class="chips">
+            <legend>I need…</legend>
+            <label><input type="checkbox" name="need" value="Landing page" /><span>Landing page</span></label>
+            <label><input type="checkbox" name="need" value="Business website" /><span>Business website</span></label>
+            <label><input type="checkbox" name="need" value="Online store" /><span>Online store</span></label>
+            <label><input type="checkbox" name="need" value="Redesign" /><span>Redesign</span></label>
+            <label><input type="checkbox" name="need" value="Not sure yet" /><span>Not sure yet</span></label>
+          </fieldset>
+          <label class="field"><span>Your name</span><input type="text" name="name" autocomplete="name" required /></label>
+          <label class="field"><span>Your email</span><input type="email" name="email" autocomplete="email" required /></label>
+          <label class="field"><span>Tell us about your project</span><textarea name="message" rows="3"></textarea></label>
+          <button class="btn btn--sage" type="submit"><span data-roll>Send it</span><span class="btn__icon"><svg><use href="#i-arrow" /></svg></span></button>
+          <p class="form__note js-form-note" role="status">This opens your email app with everything filled in.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VIDEO LIGHTBOX ============ -->
+  <div class="lightbox" role="dialog" aria-label="TROMADVM website walkthrough" aria-modal="true" aria-hidden="true" inert>
+    <button class="lightbox__close" type="button" aria-label="Close video"><svg><use href="#i-close" /></svg></button>
+    <video class="lightbox__video" controls playsinline muted loop></video>
+  </div>
+
+  <script src="vendor/lenis.min.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="vendor/DrawSVGPlugin.min.js"></script>
+  <script src="vendor/MotionPathPlugin.min.js"></script>
+  <script src="vendor/CustomEase.min.js"></script>
+  <script src="vendor/Draggable.min.js"></script>
+  <script src="vendor/InertiaPlugin.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
