@@ -14,14 +14,14 @@ Unsplash license: https://unsplash.com/license
 
 ## Portfolio media
 
-NOagency and Sharpness screenshots were captured from the project URLs supplied for the portfolio:
+The project screen recordings (`assets/video/*.mp4`) and stills (`assets/img/work/`) were captured from the live project URLs supplied for the portfolio:
 
-- https://noagency-six.vercel.app/
-- https://sharpness.netlify.app/
+- https://tromadov.vercel.app/ (TRIMOND)
+- https://sharpness.netlify.app/ (Sharpness)
+- https://noagency-six.vercel.app/ (NOagency)
+- https://automobilev1.vercel.app/ (AUTONUMS)
 
-Live streetwear project link supplied by the portfolio owner: https://tromadov.vercel.app/
-
-The TROMADVM video, poster and stills derive from the walkthrough supplied for the project. These assets retain their owners' rights. Confirm public-display rights before publishing.
+These assets retain their owners' rights. Confirm public-display rights before publishing.
 
 The UL monogram in this build is a vector recreation based on the supplied UILaunch brand reference. The grain texture is a small procedural noise asset, not a generated photograph.
 
@@ -38,13 +38,3 @@ Google Fonts: https://fonts.google.com/
 - Lenis 1.3.27 — MIT. See `licenses/Lenis-MIT.txt`. Project: https://github.com/darkroomengineering/lenis
 
 Third-party libraries, fonts and photography remain subject to their own license terms; this project does not transfer ownership of those assets.
-
-## Independent editorial reference
-
-Lusion v3 is shown only in a separate, credited inspiration feature. It is not a UILaunch design, development project, client, or award.
-
-- Creator: Lusion — https://lusion.co/
-- Award record: https://www.awwwards.com/sites/lusion-v3 (Site of the Day, 2 October 2023).
-- Original Awwwards submission preview: https://assets.awwwards.com/awards/submissions/2023/09/6509b304676c1320691558.png
-
-The reference image and design retain their respective owners' rights. Inclusion is for credited editorial reference; this package does not grant reuse or ownership rights. Confirm permission if needed before publishing, or replace the reference with your own project.

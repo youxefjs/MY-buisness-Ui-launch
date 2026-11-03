@@ -1,0 +1,14 @@
+{
+  "name": "UILaunch — Website Design & Development",
+  "short_name": "UILaunch",
+  "description": "UILaunch (UI Launch) designs and builds fast, story-led websites for brands in Algeria and beyond.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0E0F0C",
+  "theme_color": "#0E0F0C",
+  "icons": [
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

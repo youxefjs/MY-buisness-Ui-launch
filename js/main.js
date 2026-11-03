@@ -17,14 +17,19 @@
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText) return;
+  // ScrollTrigger's pin-spacer copies the pin's z-index (raised to 210 while loading), so reset it when loading ends
+  const unstack = () => { const p = $(".hero__pin"), sp = p && p.parentElement; if (sp && sp.classList.contains("pin-spacer")) sp.style.zIndex = ""; };
+  const killLoader = () => { const l = $(".loader"); if (l) l.remove(); body.classList.remove("is-loading"); unstack(); };
+  if (!window.gsap || !window.ScrollTrigger || !window.SplitText) { killLoader(); return; }
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
 
   gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin, CustomEase, Draggable, InertiaPlugin);
-  CustomEase.create("uiOut", "M0,0 C0.22,1 0.36,1 1,1");
-  CustomEase.create("uiIO", "M0,0 C0.65,0 0.35,1 1,1");
+  // one family of curves, mirrored by --ease / --ease-io / --ease-soft in style.css
+  CustomEase.create("uiOut", "M0,0 C0.16,1 0.3,1 1,1");
+  CustomEase.create("uiIO", "M0,0 C0.76,0 0.24,1 1,1");
+  CustomEase.create("uiSoft", "M0,0 C0.33,1 0.68,1 1,1");
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   /* =========================================================
@@ -71,8 +76,8 @@
   }
 
   // tag rotations come from the --r custom property (GSAP owns transforms)
-  $$(".tag").forEach((t) => gsap.set(t, { rotation: parseFloat(getComputedStyle(t).getPropertyValue("--r")) || 0 }));
-  gsap.set(".hero__tags .tag", { xPercent: -50, yPercent: -50 });
+  $$(".tag, .rtile").forEach((t) => gsap.set(t, { rotation: parseFloat(getComputedStyle(t).getPropertyValue("--r")) || 0 }));
+  gsap.set(".hero__tags > *", { xPercent: -50, yPercent: -50 });
 
   /* =========================================================
      NAV, MENU, ANCHORS
@@ -155,10 +160,14 @@
   const scene = $(".js-scene");
   const screen = $(".js-screen");
   const heroContent = $(".hero__content");
+  const heroTitle = $(".js-hero-title");
   const spot = $(".js-spot");
-  // normalised screen corners measured on hero-desk.jpg
+  const hit = $(".js-hit");
+  // normalised screen corners measured on hero-desk.jpg (unchanged photograph)
   const SQ = { tl: [0.2925, 0.2831], tr: [0.6679, 0.2831], bl: [0.2904, 0.6350], br: [0.6729, 0.6350] };
-  const L = { vw: 1, vh: 1, sx: 0, sy: 0, sw: 1, sh: 1 };
+  const FRONT = 0.80; // laptop front edge (image y)
+  const SW = 1440;    // screen element is laid out at 1440×900 and projected onto the photo
+  const L = { vw: 1, vh: 1, sx: 0, sy: 0, sw: 1, sh: 1, sl: 0, st: 0, front: 0 };
   let heroST = null;
   let zoomP = 0;
 
@@ -181,76 +190,260 @@
     return `matrix3d(${a},${d},0,${g},${b},${e},0,${k},0,0,1,0,${c},${f},0,1)`;
   }
 
+  /* Framing: the whole machine (lid to front edge) sits under the headline on
+     landscape screens; on portrait screens it is shown complete and centred,
+     with the project dock directly beneath it. Only the crop changes. */
   function layoutHero() {
     if (!heroPin || !scene) return;
     const vw = heroPin.clientWidth;
     const vh = heroPin.clientHeight;
-    const small = vw <= 760;
+    const portrait = vw / vh < 0.9;
     const qW = SQ.tr[0] - SQ.tl[0];
-    const target = small ? vw * 0.86 : Math.min(vw * 0.42, vh * 0.95);
-    const W = Math.max(target / qW, vw * 1.08);
+    const k = (FRONT - SQ.tl[1]) / 1.5 / qW; // screen top → front edge, per px of screen width
+    const navH = nav ? nav.offsetHeight : 70;
+    const titleH = heroTitle ? heroTitle.offsetHeight : vh * .25;
+    const gap = clamp(vh * .026, 14, 30);
+    const minTop = navH + titleH + gap + (portrait ? 30 : 10);
+    let s = portrait ? vw * (vw < 560 ? .72 : .6) : Math.min(vw * .42, (vh * .955 - minTop) / k);
+    let W = Math.max(s / qW, vw + 24, portrait ? 0 : vw * 1.04);
+    s = qW * W;
     const H = W / 1.5;
+    const yTop = Math.max(minTop, (portrait ? vh * .69 : vh * .955) - k * s);
     const cxN = (SQ.tl[0] + SQ.tr[0] + SQ.bl[0] + SQ.br[0]) / 4;
     const cyN = (SQ.tl[1] + SQ.bl[1]) / 2;
-    const cy = vh * (small ? 0.6 : vh < 800 ? 0.655 : 0.62);
-    const left = clamp(vw / 2 - cxN * W, vw - W, 0);
-    const top = cy - cyN * H;
+    const left = clamp(vw / 2 - cxN * W, vw - W + 12, -12);
+    const top = yTop - SQ.tl[1] * H;
     scene.style.width = W + "px";
     scene.style.height = H + "px";
     scene.style.left = left + "px";
     scene.style.top = top + "px";
     const P = (key) => [SQ[key][0] * W, SQ[key][1] * H];
-    screen.style.transform = homography(1440, 900, P("tl"), P("tr"), P("bl"), P("br"));
+    screen.style.transform = homography(SW, 900, P("tl"), P("tr"), P("bl"), P("br"));
     L.vw = vw; L.vh = vh;
     L.sx = left + cxN * W; L.sy = top + cyN * H;
     L.sw = qW * W; L.sh = (SQ.bl[1] - SQ.tl[1]) * H;
-    heroPin.style.setProperty("--st", (top + SQ.tl[1] * H) + "px");
+    L.sl = left + Math.min(SQ.tl[0], SQ.bl[0]) * W;
+    L.st = top + SQ.tl[1] * H;
+    L.bw = (Math.max(SQ.tr[0], SQ.br[0]) - Math.min(SQ.tl[0], SQ.bl[0])) * W;
+    L.front = top + FRONT * H;
+    heroPin.style.setProperty("--st", L.st + "px");
+    // keep the dock between the laptop and the intro copy, whatever the screen height
+    const foot = $(".hero__foot", heroPin);
+    const footTop = foot && foot.offsetHeight ? foot.offsetTop : vh - 150;
+    heroPin.style.setProperty("--lb", Math.min(L.front, footTop - 66) + "px");
+    if (hit) {
+      const wide = !fine; // on touch the whole width of the screen band is swipeable
+      hit.style.setProperty("--hx", (wide ? 0 : L.sl) + "px");
+      hit.style.setProperty("--hw", (wide ? vw : L.bw) + "px");
+      hit.style.setProperty("--hy", L.st + "px");
+      hit.style.setProperty("--hh", L.sh + "px");
+    }
     gsap.set(zoomEl, { transformOrigin: `${L.sx}px ${L.sy}px` });
+    gsap.set(scene, { transformOrigin: `${L.sx - left}px ${L.sy - top}px` });
   }
 
-  /* ---- screen slideshow ---- */
-  const slides = screen ? $$(".slide", screen) : [];
-  let cur = 0, held = false, heroInView = true, slideTimer = null;
+  /* ---- project reel on the laptop screen: swipe, dock, keyboard, trackpad ---- */
+  const reel = (() => {
+    const dataEl = $("#reel-data");
+    const slides = screen ? $$(".reel__slide", screen) : [];
+    const n = slides.length;
+    const api = { start() {}, hold() {}, setInView() {}, step() {} };
+    if (!n || !dataEl) return api;
+    const data = JSON.parse(dataEl.textContent);
+    const vids = slides.map((sl) => $("video", sl));
+    const boot = $(".js-boot");
+    const ui = $(".js-reel-ui");
+    const segs = $$(".reel-ui__seg", ui);
+    const nameEl = $(".js-reel-name", ui), idxEl = $(".js-reel-idx", ui), link = $(".js-reel-link", ui), live = $(".js-reel-live", ui);
+    const toggle = $(".js-reel-toggle", ui);
+    let cur = 0, started = false, held = false, inView = true, booted = true, busy = false;
+    let userPaused = reduce; // reduced motion: posters only until the visitor presses play
 
-  function panWebsite(slide) {
-    if (!slide || reduce || held || !slide.classList.contains("slide--website")) return;
-    gsap.killTweensOf(slide, "objectPosition");
-    gsap.fromTo(slide, { objectPosition: "50% 0%" }, {
-      objectPosition: "50% 100%", duration: 7.2, delay: 1.3, ease: "power1.inOut",
+    const ensureSrc = (i) => {
+      const v = vids[i];
+      if (!v) return;
+      if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; }
+      if (!v.getAttribute("src") && v.dataset.src) { v.preload = "auto"; v.src = v.dataset.src; }
+    };
+    const canPlay = () => started && !held && inView && !userPaused && !booted && !document.hidden;
+    function sync() {
+      vids.forEach((v, i) => {
+        if (i === cur && canPlay()) { ensureSrc(i); const p = v.play(); if (p) p.catch(() => {}); }
+        else if (!v.paused) v.pause();
+      });
+    }
+    function setUI() {
+      const d = data[cur];
+      slides.forEach((sl, i) => sl.setAttribute("aria-hidden", String(i !== cur)));
+      segs.forEach((sg, i) => {
+        sg.classList.toggle("is-active", i === cur);
+        sg.classList.toggle("is-done", i < cur);
+        sg.setAttribute("aria-current", i === cur ? "true" : "false");
+        if (i !== cur) sg.style.setProperty("--p", 0);
+      });
+      idxEl.textContent = String(cur + 1).padStart(2, "0");
+      link.href = d.url;
+      link.setAttribute("aria-label", `${d.name}, ${d.cat}. Visit the live site (opens in a new tab)`);
+      if (!reduce) gsap.fromTo(nameEl, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .6, ease: "uiOut" });
+      nameEl.textContent = d.name;
+      live.textContent = started ? `Now showing ${d.name}, ${cur + 1} of ${n}` : "";
+      if (scene) scene.style.setProperty("--glow", slides[cur].dataset.glow || "#C3CBA9");
+    }
+    function settle(prev) {
+      prev.classList.remove("is-active", "is-peek");
+      gsap.set(prev, { x: 0, zIndex: 0 });
+      const v = vids[slides.indexOf(prev)];
+      if (v && v.readyState) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+      busy = false;
+    }
+    // dir: 1 = next comes in from the right. "dragged" continues from the current drag positions.
+    function go(i, dir, dragged) {
+      i = (i + n) % n;
+      if (i === cur || busy) return;
+      dir = dir || (i > cur ? 1 : -1);
+      const prev = slides[cur], next = slides[i];
+      busy = true;
+      ensureSrc(i);
+      if (vids[i].readyState) { try { vids[i].currentTime = 0; } catch (e) {} }
+      next.classList.add("is-peek");
+      gsap.killTweensOf([prev, next]);
+      gsap.set(next, { zIndex: 2 }); gsap.set(prev, { zIndex: 1 });
+      cur = i;
+      setUI();
+      sync();
+      if (reduce) {
+        gsap.set([prev, next], { x: 0 });
+        gsap.fromTo(next, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25, onComplete: () => { next.classList.add("is-active"); next.classList.remove("is-peek"); settle(prev); } });
+        return;
+      }
+      if (!dragged) gsap.set(next, { x: dir * SW });
+      const dur = dragged ? .8 : 1;
+      const ease = dragged ? "uiOut" : "uiIO";
+      gsap.to(next, { x: 0, duration: dur, ease, onComplete: () => { next.classList.add("is-active"); next.classList.remove("is-peek"); settle(prev); } });
+      gsap.to(prev, { x: -dir * SW * .32, duration: dur, ease });
+    }
+    const step = (d) => go(cur + d, d);
+    function bootTo(on, instant) {
+      if (!boot || on === booted) return;
+      booted = on;
+      gsap.killTweensOf(boot);
+      if (on) gsap.fromTo(boot, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: instant || reduce ? 0 : .75, ease: "uiIO" });
+      else gsap.fromTo(boot, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(100% 0% 0% 0%)", duration: instant || reduce ? 0 : .95, ease: "uiIO" });
+      sync();
+    }
+    function setPaused(p) {
+      userPaused = p;
+      toggle.setAttribute("aria-pressed", String(p));
+      toggle.setAttribute("aria-label", p ? "Play videos" : "Pause videos");
+      sync();
+    }
+
+    // first slide is visible underneath the boot screen
+    slides[0].classList.add("is-active");
+    setUI();
+    if (reduce) setPaused(true);
+
+    vids.forEach((v, i) => v.addEventListener("ended", () => { if (i === cur && canPlay()) step(1); }));
+    // progress bars (only while something can play)
+    gsap.ticker.add(() => {
+      if (!started || booted) return;
+      const v = vids[cur];
+      if (v.duration) segs[cur].style.setProperty("--p", (v.currentTime / v.duration).toFixed(4));
     });
-  }
-  function showSlide(i) {
-    if (i === cur || !slides[i]) return;
-    const prev = slides[cur], next = slides[i];
-    slides.forEach((s, k) => { if (k !== i && k !== cur) s.classList.remove("is-active", "is-top"); });
-    gsap.killTweensOf(prev, "objectPosition");
-    prev.classList.remove("is-top");
-    prev.classList.add("is-active");
-    next.classList.add("is-active", "is-top");
-    gsap.killTweensOf(next);
-    gsap.fromTo(next,
-      { clipPath: "inset(0% 0% 100% 0%)", scale: 1.025, objectPosition: "50% 0%" },
-      { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: .85, ease: "uiIO",
-        onComplete: () => { if (slides[cur] === next && prev !== next) prev.classList.remove("is-active"); } });
-    if (scene) scene.style.setProperty("--glow", next.dataset.glow || "#C3CBA9");
-    cur = i;
-    panWebsite(next);
-  }
-  function startSlides() {
-    clearInterval(slideTimer);
-    if (reduce || slides.length < 2) return;
-    panWebsite(slides[cur]);
-    slideTimer = setInterval(() => {
-      if (held || !heroInView || document.hidden) return;
-      showSlide((cur + 1) % slides.length);
-    }, 9500);
-  }
-  function holdSlides(on) {
-    if (on === held) return;
-    held = on;
-    if (on) gsap.killTweensOf(slides[cur], "objectPosition");
-    else panWebsite(slides[cur]);
-  }
+    document.addEventListener("visibilitychange", sync);
+
+    // dock
+    $(".js-reel-prev", ui).addEventListener("click", () => step(-1));
+    $(".js-reel-next", ui).addEventListener("click", () => step(1));
+    segs.forEach((sg, i) => sg.addEventListener("click", () => go(i)));
+    toggle.addEventListener("click", () => setPaused(!userPaused));
+    ui.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    });
+    // arrow keys anywhere while the hero is on screen and nothing else wants them
+    document.addEventListener("keydown", (e) => {
+      if (!started || zoomP > .02 || e.altKey || e.metaKey || e.ctrlKey || ui.contains(e.target)) return;
+      if (e.target.closest("input, textarea, [contenteditable], .js-deck, .contact, .mmenu")) return;
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    });
+
+    // drag / swipe on the laptop screen
+    let drag = null;
+    const f = () => SW / L.sw; // screen px per css px
+    if (hit) {
+      (fine ? hit : heroPin).addEventListener("pointerdown", (e) => {
+        if (!started || busy || zoomP > .02 || e.button > 0) return;
+        if (!fine && (e.target.closest("a, button, .js-drag, .reel-ui") || !e.target.closest(".js-hit, .hero__content, .hero__scene, .hero__shade"))) return;
+        if (e.pointerType === "mouse") e.preventDefault();
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), axis: null, dx: 0, peek: null };
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+        if (!drag.axis) {
+          if (Math.hypot(dx, dy) < 8) return;
+          drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+          if (drag.axis === "y") { drag = null; return; }
+          hit.classList.add("is-dragging");
+        }
+        drag.dx = dx;
+        const X = dx * f();
+        const dir = X < 0 ? 1 : -1;
+        const ni = (cur + dir + n) % n;
+        if (drag.peek !== ni) {
+          if (drag.peek !== null) { slides[drag.peek].classList.remove("is-peek"); gsap.set(slides[drag.peek], { x: 0 }); }
+          ensureSrc(ni);
+          slides[ni].classList.add("is-peek");
+          gsap.set(slides[ni], { zIndex: 2 }); gsap.set(slides[cur], { zIndex: 1 });
+          drag.peek = ni;
+        }
+        gsap.set(slides[ni], { x: dir * SW + X });
+        gsap.set(slides[cur], { x: X * .32 });
+      });
+      const end = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag;
+        drag = null;
+        hit.classList.remove("is-dragging");
+        if (d.axis !== "x") return;
+        const v = d.dx / Math.max(performance.now() - d.t0, 1);
+        const dir = d.dx < 0 ? 1 : -1;
+        if (Math.abs(d.dx) > L.sw * .14 || Math.abs(v) > .45) go(cur + dir, dir, true);
+        else if (d.peek !== null) {
+          const pk = slides[d.peek];
+          gsap.to(slides[cur], { x: 0, duration: .7, ease: "uiOut" });
+          gsap.to(pk, { x: dir * SW, duration: .7, ease: "uiOut", onComplete: () => { pk.classList.remove("is-peek"); gsap.set(pk, { x: 0 }); } });
+        }
+      };
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    }
+    // two-finger horizontal swipe on a trackpad: one step per gesture
+    let lastWheel = 0, armed = true;
+    heroPin.addEventListener("wheel", (e) => {
+      const now = performance.now();
+      if (now - lastWheel > 260) armed = true;
+      lastWheel = now;
+      if (!armed || !started || zoomP > .02) return;
+      if (Math.abs(e.deltaX) > 18 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4) { armed = false; step(e.deltaX > 0 ? 1 : -1); }
+    }, { passive: true });
+
+    api.start = () => {
+      if (started) return;
+      started = true;
+      setUI();
+      bootTo(false);
+      // warm up the next videos quietly once the first one is running
+      setTimeout(() => { for (let i = 1; i < n; i++) ensureSrc(i); }, 2500);
+    };
+    api.preload = () => ensureSrc(0);
+    api.hold = (on) => { if (on === held) return; held = on; if (started) bootTo(on); };
+    api.setInView = (v) => { inView = v; sync(); };
+    api.step = step;
+    return api;
+  })();
 
   /* ---- pinned zoom into the laptop ---- */
   function heroZoom() {
@@ -265,17 +458,18 @@
         start: "top top",
         end: "+=200%",
         pin: heroPin,
-        scrub: 1,
+        scrub: .6,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           zoomP = self.progress;
-          holdSlides(self.progress > 0.015);
+          reel.hold(self.progress > 0.015);
           if (self.progress > 0.02) resetParallax();
         },
       },
     });
     tl.to(heroContent, { yPercent: -40, autoAlpha: 0, duration: .26, ease: "power1.in" }, 0)
       .to(".hero__foot", { y: 60, autoAlpha: 0, duration: .2, ease: "power1.in" }, 0)
+      .to(".reel-ui", { y: 50, autoAlpha: 0, duration: .18, ease: "power1.in" }, 0)
       .to(".hero__loops", { autoAlpha: 0, scale: 1.3, transformOrigin: "50% 50%", duration: .3, ease: "power1.in" }, 0)
       .to(".hero__shade", { autoAlpha: 0, duration: .45 }, .04)
       .to(spot, { autoAlpha: 0, duration: .3 }, 0)
@@ -286,12 +480,13 @@
         duration: 1,
         ease: "power2.inOut",
       }, 0)
+      .to(".slide--boot .boot", { autoAlpha: 0, scale: .9, duration: .14, ease: "power1.in" }, .78)
       .fromTo(stmt, { autoAlpha: 0 }, { autoAlpha: 1, duration: .06 }, .84)
       .fromTo(".statement__eyebrow", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .14, ease: "power2.out" }, .84)
       .fromTo(words, { yPercent: 118 }, { yPercent: 0, duration: .16, stagger: .012, ease: "power3.out" }, .86)
       .to({}, { duration: .32 });
     heroST = tl.scrollTrigger;
-    ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom top", onToggle: (s) => { heroInView = s.isActive; } });
+    ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom top", onToggle: (s) => { reel.setInView(s.isActive); tilesInView(s.isActive); } });
   }
 
   /* ---- mouse parallax + light spot ---- */
@@ -302,6 +497,9 @@
     syTo = gsap.quickTo(scene, "y", { duration: 1.4, ease: "power3.out" });
     cxTo = gsap.quickTo(heroContent, "x", { duration: 1.2, ease: "power3.out" });
     cyTo = gsap.quickTo(heroContent, "y", { duration: 1.2, ease: "power3.out" });
+    const spX = gsap.quickTo(spot, "x", { duration: .9, ease: "power3.out" });
+    const spY = gsap.quickTo(spot, "y", { duration: .9, ease: "power3.out" });
+    heroPin.addEventListener("pointerleave", () => spot.classList.remove("is-on"));
     heroPin.addEventListener("pointermove", (e) => {
       if (zoomP > 0.02) return;
       parallaxOn = true;
@@ -309,8 +507,8 @@
       const ny = e.clientY / window.innerHeight - .5;
       sxTo(-nx * 18); syTo(-ny * 10);
       cxTo(nx * 16); cyTo(ny * 8);
-      spot.style.setProperty("--mx", e.clientX + "px");
-      spot.style.setProperty("--my", e.clientY + "px");
+      spX(e.clientX); spY(e.clientY);
+      spot.classList.add("is-on");
     });
   }
   function resetParallax() {
@@ -334,6 +532,126 @@
     make($$(".js-pop2"), ".works");
   }
 
+  /* ---- ribbon tiles: text runs through each band (compositor-only WAAPI) ---- */
+  const tileAnims = [];
+  function tiles() {
+    if (reduce) return;
+    $$(".rtile").forEach((t, i) => {
+      const track = $(".rtile__track", t);
+      if (!track || !track.animate) return;
+      const fwd = i % 2 === 0;
+      const anim = track.animate(
+        [{ transform: `translate3d(${fwd ? 0 : -50}%,0,0)` }, { transform: `translate3d(${fwd ? -50 : 0}%,0,0)` }],
+        { duration: 7600 + i * 900, iterations: Infinity });
+      tileAnims.push(anim);
+      if (fine) {
+        t.addEventListener("pointerenter", () => gsap.to(anim, { playbackRate: 3.2, duration: .7, ease: "uiSoft", overwrite: true }));
+        t.addEventListener("pointerleave", () => gsap.to(anim, { playbackRate: 1, duration: 1.4, ease: "uiSoft", overwrite: true }));
+      }
+    });
+  }
+  function tilesInView(v) { tileAnims.forEach((a) => (v ? a.play() : a.pause())); }
+
+  /* ---- hero intro (after the loader) ---- */
+  function heroIntro(fromLoader) {
+    const split = SplitText.create(".js-hero-title", { type: "lines,chars", mask: "lines", linesClass: "hl" });
+    if (reduce) { reel.start(); return; }
+    const d = fromLoader ? .42 : 0; // let the screen open first
+    const tl = gsap.timeline({ defaults: { ease: "uiOut" } });
+    if (fromLoader) tl.fromTo(scene, { scale: 1.08 }, { scale: 1, duration: 2.1, ease: "uiOut" }, 0);
+    else tl.from(scene, { scale: 1.14, autoAlpha: 0, duration: 2.2, ease: "power3.out" }, 0);
+    tl.from(split.chars, { yPercent: 115, rotation: 8, duration: 1.2, stagger: .028 }, .2 + d)
+      .from(".hero__tags > *", { scale: 0, duration: .9, ease: "back.out(2.2)", stagger: .09 }, .95 + d)
+      .from(".js-loop", { drawSVG: "0%", duration: 1.8, ease: "power2.inOut", stagger: .18 }, .35 + d)
+      .from(".nav > *", { y: -30, autoAlpha: 0, duration: 1, stagger: .08 }, fromLoader ? 1.05 : .5)
+      .from(".hero__foot > *", { y: 30, autoAlpha: 0, duration: 1, stagger: .1 }, .9 + d)
+      .fromTo(".reel-ui", { clipPath: "inset(0% 50% 0% 50% round 999px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px)", duration: 1.1, ease: "uiIO" }, 1 + d)
+      .from(".reel-ui > *", { autoAlpha: 0, y: 10, duration: .8, stagger: .05 }, 1.3 + d)
+      .fromTo(".boot__bar span", { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "power2.inOut", onComplete: () => reel.start() }, .5 + d);
+  }
+
+  /* =========================================================
+     LOADER
+     ========================================================= */
+  function runLoader(onReveal) {
+    const loader = $(".loader");
+    const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    const imgs = $$(".hero img, .loader img").map((img) => (img.complete ? Promise.resolve() : new Promise((r) => {
+      img.addEventListener("load", r, { once: true });
+      img.addEventListener("error", r, { once: true });
+    })));
+    const assets = Promise.all([fontsReady, ...imgs]);
+    const timeout = (ms) => new Promise((r) => setTimeout(r, ms));
+    reel.preload();
+
+    if (!loader || reduce) {
+      killLoader();
+      Promise.race([fontsReady, timeout(1500)]).then(() => onReveal(true));
+      return assets;
+    }
+    lock();
+    let seen = false;
+    try { seen = sessionStorage.getItem("ul-seen") === "1"; } catch (e) {}
+    const stack = $(".js-stack", loader);
+    let cards = $$(".lcard", loader);
+    if (seen) { cards.slice(3).forEach((c) => c.remove()); cards = cards.slice(0, 3); } // repeat visit: shorter
+    const countEl = $(".js-count", loader);
+    const prog = { v: 0 };
+    const setP = () => { countEl.textContent = String(Math.round(prog.v)).padStart(3, "0"); };
+    const rest = [-7, 5, -3, 8, -5];
+    const place = () => {
+      layoutHero();
+      stack.style.setProperty("--cw", L.bw + "px");
+      stack.style.setProperty("--ch", L.sh + "px");
+      stack.style.setProperty("--cx", L.sl + "px");
+      stack.style.setProperty("--cy", L.st + "px");
+    };
+
+    gsap.from(".loader__bottom > *", { autoAlpha: 0, y: 14, duration: .8, ease: "uiOut", stagger: .08 });
+    const toMost = gsap.to(prog, { v: 86, duration: seen ? .9 : 1.7, ease: "power1.out", onUpdate: setP });
+    // cards start once type metrics are final so the stack lands exactly on the screen
+    Promise.race([fontsReady, timeout(700)]).then(() => {
+      place();
+      gsap.fromTo(cards,
+        { autoAlpha: 1, y: () => window.innerHeight - L.st + 30, rotation: (i) => (i % 2 ? 20 : -18), scale: .86 },
+        { y: 0, rotation: (i) => rest[i % rest.length], duration: seen ? .7 : .95, ease: "uiOut", stagger: seen ? .09 : .13 });
+    });
+
+    const minTime = seen ? 1100 : 2000;
+    Promise.race([Promise.all([assets, timeout(minTime)]), timeout(7000)]).then(() => {
+      toMost.kill();
+      gsap.to(prog, { v: 100, duration: .4, ease: "power2.inOut", onUpdate: setP, onComplete: exit });
+    });
+
+    function exit() {
+      place();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const r = { x: L.sl, y: L.st, w: L.bw, h: L.sh };
+      const mid = r.y + r.h / 2;
+      const c = { t: mid, b: vh - mid, l: r.x, rr: vw - r.x - r.w, rad: 4 };
+      const apply = () => { heroPin.style.clipPath = `inset(${c.t.toFixed(1)}px ${c.rr.toFixed(1)}px ${c.b.toFixed(1)}px ${c.l.toFixed(1)}px round ${c.rad.toFixed(1)}px)`; };
+      gsap.set(scene, { scale: 1.08 });
+      apply();
+      gsap.timeline({
+        onComplete: () => {
+          loader.remove();
+          body.classList.remove("is-loading");
+          unstack();
+          heroPin.style.clipPath = "";
+          try { sessionStorage.setItem("ul-seen", "1"); } catch (e) {}
+        },
+      })
+        // the top card "switches on": the real laptop screen opens from a line
+        .to(c, { t: r.y, b: vh - r.y - r.h, duration: .55, ease: "uiIO", onUpdate: apply })
+        .to(".loader__bottom", { autoAlpha: 0, duration: .4 }, "<")
+        .add(() => onReveal(false), "+=.05")
+        // …then grows into the full hero
+        .to(c, { t: 0, b: 0, l: 0, rr: 0, rad: 0, duration: 1.15, ease: "uiIO", onUpdate: apply }, "<")
+        .add(unlock, "<+=.6");
+    }
+    return assets;
+  }
+
   /* =========================================================
      RIBBONS (text running along curved bands)
      ========================================================= */
@@ -347,10 +665,12 @@
       return { tp, len, speed: parseFloat(tp.dataset.speed) || 1, o: Math.random() * len };
     });
     const render = () => items.forEach((it) => {
+      if (!it.len) { it.len = it.tp.getComputedTextLength() / 8; if (!it.len) return; }
       const m = ((it.o % it.len) + it.len) % it.len;
       it.tp.setAttribute("startOffset", (m - it.len).toFixed(2));
     });
     render();
+    if (document.fonts) document.fonts.ready.then(render);
     if (reduce) return;
     let visible = false;
     let dir = 1;
@@ -449,41 +769,35 @@
     if (!reduce) {
       cards.forEach((card, i) => {
         gsap.from(card, {
-          yPercent: 14, autoAlpha: 0, rotation: (i - 1) * 2.5, duration: 1.3, ease: "uiOut", delay: (i % 3) * .12,
-          scrollTrigger: { trigger: ".works__grid", start: "top 85%", once: true },
+          yPercent: 12, autoAlpha: 0, rotation: i % 2 ? 2 : -2, duration: 1.3, ease: "uiOut",
+          scrollTrigger: { trigger: card, start: "top 92%", once: true },
         });
       });
     }
-    // how far each full-page screenshot can scroll inside its browser frame
-    const setTravel = () => cards.forEach((card) => {
-      const view = $(".browser__view", card), img = $(".browser__page", card);
-      if (!view || !img) return;
-      const t = Math.max(0, img.offsetHeight - view.offsetHeight);
-      card.style.setProperty("--travel", `-${t}px`);
-    });
-    $$(".browser__page").forEach((img) => { if (!img.complete) img.addEventListener("load", setTravel, { once: true }); });
-    setTravel();
-    ScrollTrigger.addEventListener("refresh", setTravel);
-
-    // video card: hover preview + lightbox
+    // each card plays its own recording: hover/focus on desktop, centred in view on touch.
+    // Videos only download when first needed.
+    let playing = null;
     cards.forEach((card) => {
-      const video = $(".project__video", card);
+      const v = $(".browser__video", card);
       const link = $(".project__link", card);
-      if (video && fine && !reduce) {
-        link.addEventListener("mouseenter", () => { video.play().catch(() => {}); });
-        link.addEventListener("mouseleave", () => { video.pause(); });
-      }
-      const preview = $("[data-video]", card);
-      if (preview) preview.addEventListener("click", () => openLightbox(preview.dataset.video));
-      // touch: auto-play the preview when the card is centred
-      if (!fine && !reduce) {
-        ScrollTrigger.create({
-          trigger: card, start: "top 72%", end: "bottom 28%",
-          onToggle: (s) => {
-            card.classList.toggle("is-auto", s.isActive);
-            if (video) { if (s.isActive) video.play().catch(() => {}); else video.pause(); }
-          },
-        });
+      if (!v) return;
+      v.addEventListener("playing", () => card.classList.add("is-playing"));
+      v.addEventListener("pause", () => card.classList.remove("is-playing"));
+      const play = () => {
+        if (reduce) return;
+        if (playing && playing !== v) playing.pause();
+        playing = v;
+        if (!v.getAttribute("src")) { v.preload = "auto"; v.src = v.dataset.src; }
+        const p = v.play(); if (p) p.catch(() => {});
+      };
+      const stop = () => { v.pause(); };
+      if (fine) {
+        link.addEventListener("mouseenter", play);
+        link.addEventListener("mouseleave", stop);
+        link.addEventListener("focus", play);
+        link.addEventListener("blur", stop);
+      } else {
+        ScrollTrigger.create({ trigger: card, start: "top 68%", end: "bottom 32%", onToggle: (s) => (s.isActive ? play() : stop()) });
       }
     });
 
@@ -623,7 +937,7 @@
     const dots = $$("span", dotsEl);
     deckEl.setAttribute("tabindex", "0");
     deckEl.setAttribute("role", "group");
-    deckEl.setAttribute("aria-label", "UILaunch design principles. Press Enter or the right arrow for the next card.");
+    deckEl.setAttribute("aria-label", "UILaunch promises. Press Enter or the right arrow for the next card.");
 
     function layout(animate) {
       order.forEach((ci, pos) => {
@@ -886,52 +1200,9 @@
     });
   }
 
-  /* =========================================================
-     VIDEO LIGHTBOX
-     ========================================================= */
-  const lb = $(".lightbox");
-  const lbVideo = lb ? $(".lightbox__video", lb) : null;
-  let lbOpen = false, lbFocus = null;
-  function openLightbox(src) {
-    if (!lb || lbOpen) return;
-    lbOpen = true;
-    lbFocus = document.activeElement;
-    lb.inert = false;
-    if (lbVideo.getAttribute("src") !== src) lbVideo.src = src;
-    lb.classList.add("is-open");
-    lb.setAttribute("aria-hidden", "false");
-    lock();
-    lbVideo.tabIndex = 0;
-    lbVideo.currentTime = 0;
-    lbVideo.play().catch(() => {});
-    setTimeout(() => $(".lightbox__close", lb).focus({ preventScroll: true }), 300);
-  }
-  function closeLightbox() {
-    if (!lb || !lbOpen) return;
-    lbOpen = false;
-    lb.inert = true;
-    if (lbFocus) lbFocus.focus({ preventScroll: true });
-    lb.classList.remove("is-open");
-    lb.setAttribute("aria-hidden", "true");
-    lbVideo.pause();
-    unlock();
-  }
-  if (lb) {
-    lb.addEventListener("keydown", (e) => {
-      if (e.key !== "Tab") return;
-      const close = $(".lightbox__close", lb);
-      if ((e.shiftKey && document.activeElement === close) || (!e.shiftKey && document.activeElement === lbVideo)) {
-        e.preventDefault();
-        (e.shiftKey ? lbVideo : close).focus();
-      }
-    });
-    $(".lightbox__close", lb).addEventListener("click", closeLightbox);
-    lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
-  }
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (lbOpen) closeLightbox();
-    else if (modalOpen) closeContact();
+    if (modalOpen) closeContact();
     else closeMenu();
   });
 
@@ -981,6 +1252,7 @@
     ribbons();
     about();
     marquee();
+    tiles();
     titles();
     works();
     services();
@@ -995,9 +1267,12 @@
     ScrollTrigger.refresh();
   }
 
-  // Show the real website immediately: no loader, logo splash or entrance lock.
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  fontsReady.then(() => { buildAll(); startSlides(); });
+  const ready = runLoader((instant) => {
+    buildAll();
+    heroIntro(!instant);
+  });
+  // build scroll scenes as soon as fonts are ready (while the loader is still up)
+  if (ready && ready.then) ready.then(() => requestAnimationFrame(buildAll));
 
   // re-measure when late images change layout
   window.addEventListener("load", () => ScrollTrigger.refresh());
